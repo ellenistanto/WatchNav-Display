@@ -1,4 +1,4 @@
-﻿package com.watchnav.display.util
+package com.watchnav.display.util
 
 object Constants {
     const val GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps"
@@ -18,6 +18,7 @@ object Constants {
     const val DEFAULT_AUTO_CLEAR_SECONDS = 10
     const val KEY_PHONE_VIBRATION = "phone_vibration"
     const val DEFAULT_PHONE_VIBRATION = false
+    const val KEY_COMPANION_TIP_SHOWN = "companion_tip_shown"
 
     const val LANGUAGE_EN = "en"
     const val LANGUAGE_ID = "id"

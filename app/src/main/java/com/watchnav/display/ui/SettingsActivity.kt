@@ -1,4 +1,4 @@
-﻿package com.watchnav.display.ui
+package com.watchnav.display.ui
 
 import android.content.Context
 import android.content.Intent
@@ -105,6 +105,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchPhoneVibration.isChecked = phoneVibration
         binding.tvThresholdValue.text = "$threshold m"
         updateAutoClearDisplay(autoClearSeconds)
+        binding.tvVersionValue.text = com.watchnav.display.BuildConfig.VERSION_NAME
     }
 
     private fun updateAutoClearDisplay(seconds: Int) {

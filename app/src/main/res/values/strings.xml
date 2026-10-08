@@ -100,7 +100,7 @@
     <string name="setting_notif_access_title">Notification Listener Access</string>
     <string name="setting_notif_perm_title">Android Notification Permission</string>
     <string name="setting_battery_title">Battery Optimization</string>
-    <string name="setting_battery_desc">Review OEM background restrictions</string>
+    <string name="setting_battery_desc">Set to \"No restrictions\" to prevent background termination</string>
 
     <string name="section_permissions_delivery">Permissions &amp; Delivery</string>
     <string name="section_about">About</string>
@@ -113,12 +113,17 @@
     <string name="licenses_dialog_title">Open-source licenses</string>
     <string name="licenses_dialog_content">WatchNav Display is built with open-source software:\n\n• AndroidX Core KTX, AppCompat (Apache 2.0)\n• Material Components for Android (Apache 2.0)\n• Kotlin Standard Library (Apache 2.0)</string>
     <string name="section_help">Help</string>
+    <string name="onboarding_smartwatch_notif_title">Smartwatch Setup Required</string>
+    <string name="onboarding_smartwatch_notif_message">To receive navigation prompts on your wearable, please enable notifications in your watch\'s companion app:\n\n1. Open your smartwatch companion app (Huawei Health, Mi Fitness, Zepp Life, Galaxy Wearable, etc.).\n2. Go to Devices → Notifications.\n3. Turn ON notifications for \"WatchNav Display\".\n\nWithout this step, your smartwatch will not display incoming turn instructions.</string>
+    <string name="action_got_it">Got it</string>
+    <string name="setting_companion_setup_title">Smartwatch app setup</string>
+    <string name="setting_companion_setup_desc">Enable WatchNav Display in your watch companion app</string>
     <string name="setting_notif_access_subtitle">Enable notification access to read route updates</string>
     <string name="setting_android_notif_subtitle">Allow posting alerts to wearable companion</string>
     <string name="setting_privacy_licenses_title">Privacy &amp; Licenses</string>
     <string name="setting_privacy_licenses_desc">Local-first data processing &amp; open-source notices</string>
     <string name="label_version">Version</string>
-    <string name="app_version_name">1.0.0</string>
+    <string name="app_version_name">1.2.0</string>
 
     <!-- Test Navigation Tooling -->
     <string name="preset_roundabout">Roundabout</string>

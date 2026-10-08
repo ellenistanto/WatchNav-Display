@@ -224,8 +224,9 @@ class WatchNotificationManager(
         showStreetName: Boolean,
         isId: Boolean
     ): String {
-        if (showStreetName && !instruction.streetName.isNullOrBlank()) {
-            return instruction.streetName
+        val street = instruction.streetName
+        if (showStreetName && !street.isNullOrBlank()) {
+            return street
         }
 
         return when (instruction.direction) {

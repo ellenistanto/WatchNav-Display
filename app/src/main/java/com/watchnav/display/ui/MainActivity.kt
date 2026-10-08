@@ -1,4 +1,4 @@
-﻿package com.watchnav.display.ui
+package com.watchnav.display.ui
 
 import android.Manifest
 import android.content.Context
@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
         setupListeners()
         loadSettings()
         requestNotificationPermissionIfNeeded()
+        checkFirstRunCompanionTip()
     }
 
     override fun onResume() {
@@ -139,6 +140,10 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, TestNavigationActivity::class.java))
         }
 
+        binding.rowCompanionSetup.setOnClickListener {
+            showSmartwatchCompanionSetupDialog()
+        }
+
         binding.rowPrivacy.setOnClickListener {
             showPrivacyAndLicensesDialog()
         }
@@ -154,6 +159,7 @@ class MainActivity : AppCompatActivity() {
         binding.switchPhoneVibration.isChecked = phoneVibration
         binding.tvThresholdValue.text = "$threshold m"
         updateAutoClearDisplay(autoClearSeconds)
+        binding.tvVersion.text = "${getString(R.string.app_name)} v${com.watchnav.display.BuildConfig.VERSION_NAME}"
     }
 
     private fun updateAutoClearDisplay(seconds: Int) {
@@ -334,6 +340,29 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.licenses_dialog_title)
             .setMessage(R.string.licenses_dialog_content)
             .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun checkFirstRunCompanionTip() {
+        val tipShown = prefs.getBoolean(Constants.KEY_COMPANION_TIP_SHOWN, false)
+        if (!tipShown) {
+            showSmartwatchCompanionSetupDialog {
+                prefs.edit().putBoolean(Constants.KEY_COMPANION_TIP_SHOWN, true).apply()
+            }
+        }
+    }
+
+    private fun showSmartwatchCompanionSetupDialog(onDismiss: (() -> Unit)? = null) {
+        MaterialAlertDialogBuilder(this)
+            .setIcon(R.drawable.ic_watch)
+            .setTitle(R.string.onboarding_smartwatch_notif_title)
+            .setMessage(R.string.onboarding_smartwatch_notif_message)
+            .setPositiveButton(R.string.action_got_it) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setOnDismissListener {
+                onDismiss?.invoke()
+            }
             .show()
     }
 

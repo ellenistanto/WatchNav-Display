@@ -133,7 +133,7 @@ On Windows PowerShell (if ADB is not configured in system PATH):
    - Open WatchNav Display on the device.
    - Tap **Notification Access** and toggle on access for WatchNav Display in system settings.
    - Grant **Android notifications** permission (required on Android 13+).
-   - Review **Battery Optimization** and whitelist WatchNav Display to prevent background suspension on OEM skins (MIUI/HyperOS, ColorOS, etc.).
+   - Tap **Battery Optimization** and select **No restrictions** to prevent background termination on OEM skins (MIUI/HyperOS, ColorOS, etc.).
 
 2. **Simulation Testing (No GPS required)**:
    - Tap the **Left** quick test button in the top header, or tap **Test Navigation** to open the simulation console.
