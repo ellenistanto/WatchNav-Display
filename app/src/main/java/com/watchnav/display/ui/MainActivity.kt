@@ -1,0 +1,491 @@
+﻿package com.watchnav.display.ui
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.text.InputType
+import android.view.View
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import com.watchnav.display.R
+import com.watchnav.display.data.model.DirectionType
+import com.watchnav.display.data.model.NavigationInstruction
+import com.watchnav.display.databinding.ActivityMainBinding
+import com.watchnav.display.domain.NavigationProcessor
+import com.watchnav.display.platform.notification.WatchNotificationManager
+import com.watchnav.display.platform.system.BatteryOptimizationHelper
+import com.watchnav.display.platform.system.NotificationAccessChecker
+import com.watchnav.display.util.Constants
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var notificationManager: WatchNotificationManager
+    private lateinit var prefs: SharedPreferences
+
+    private val thresholdPresetOptions = intArrayOf(30, 50, 100, 200)
+    private val autoClearPresetSeconds = intArrayOf(5, 10, 15, 30, 0)
+
+    private val navListener: (NavigationInstruction) -> Unit = {
+        runOnUiThread {
+            updateStatus()
+        }
+    }
+
+    private val requestNotificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        updateStatus()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        prefs = getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
+        notificationManager = WatchNotificationManager(this)
+        NavigationProcessor.instance.addListener(navListener)
+
+        setupListeners()
+        loadSettings()
+        requestNotificationPermissionIfNeeded()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        NotificationAccessChecker.rebindListener(this)
+        loadSettings()
+        updateStatus()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        NavigationProcessor.instance.removeListener(navListener)
+    }
+
+    private fun setupListeners() {
+        // Quick Simulation Header Action
+        binding.btnQuickTest.setOnClickListener {
+            sendQuickTestNotification()
+        }
+
+        // Section: Settings
+        binding.switchPhoneVibration.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(Constants.KEY_PHONE_VIBRATION, isChecked).apply()
+            notificationManager.createNotificationChannel()
+        }
+
+        binding.rowThreshold.setOnClickListener {
+            showThresholdDialog()
+        }
+
+        binding.rowAutoClear.setOnClickListener {
+            showAutoClearDialog()
+        }
+
+        binding.switchShowStreet.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(Constants.KEY_SHOW_STREET_NAME, isChecked).apply()
+            NavigationProcessor.instance.showStreetName = isChecked
+        }
+
+        // Section: Help / System
+        binding.rowNotificationAccess.setOnClickListener {
+            startActivity(NotificationAccessChecker.createNotificationAccessIntent())
+        }
+
+        binding.rowAndroidNotif.setOnClickListener {
+            if (!NotificationAccessChecker.isPostNotificationGranted(this)) {
+                requestNotificationPermissionIfNeeded()
+            } else {
+                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                }
+                startActivity(intent)
+            }
+        }
+
+        binding.rowBatteryOptimization.setOnClickListener {
+            try {
+                startActivity(BatteryOptimizationHelper.createBatteryOptimizationIntent(this))
+            } catch (_: Exception) {
+                startActivity(BatteryOptimizationHelper.createApplicationDetailsIntent(this))
+            }
+        }
+
+        binding.rowMaps.setOnClickListener {
+            if (NotificationAccessChecker.isPackageInstalled(this, Constants.GOOGLE_MAPS_PACKAGE)) {
+                val launchIntent = packageManager.getLaunchIntentForPackage(Constants.GOOGLE_MAPS_PACKAGE)
+                if (launchIntent != null) startActivity(launchIntent)
+            } else {
+                Toast.makeText(this, R.string.status_maps_not_installed, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        binding.rowTestNavigation.setOnClickListener {
+            startActivity(Intent(this, TestNavigationActivity::class.java))
+        }
+
+        binding.rowPrivacy.setOnClickListener {
+            showPrivacyAndLicensesDialog()
+        }
+    }
+
+    private fun loadSettings() {
+        val showStreet = prefs.getBoolean(Constants.KEY_SHOW_STREET_NAME, true)
+        val threshold = prefs.getInt(Constants.KEY_DISTANCE_THRESHOLD, Constants.DEFAULT_DISTANCE_THRESHOLD_METERS)
+        val autoClearSeconds = prefs.getInt(Constants.KEY_AUTO_CLEAR_SECONDS, Constants.DEFAULT_AUTO_CLEAR_SECONDS)
+        val phoneVibration = prefs.getBoolean(Constants.KEY_PHONE_VIBRATION, Constants.DEFAULT_PHONE_VIBRATION)
+
+        binding.switchShowStreet.isChecked = showStreet
+        binding.switchPhoneVibration.isChecked = phoneVibration
+        binding.tvThresholdValue.text = "$threshold m"
+        updateAutoClearDisplay(autoClearSeconds)
+    }
+
+    private fun updateAutoClearDisplay(seconds: Int) {
+        binding.tvAutoClearValue.text = if (seconds > 0) {
+            "${seconds}s"
+        } else {
+            getString(R.string.status_off)
+        }
+    }
+
+    private fun showAutoClearDialog() {
+        val currentSeconds = prefs.getInt(Constants.KEY_AUTO_CLEAR_SECONDS, Constants.DEFAULT_AUTO_CLEAR_SECONDS)
+        val options = arrayOf(
+            "5s",
+            "10s",
+            "15s",
+            "30s",
+            getString(R.string.setting_auto_clear_disabled),
+            getString(R.string.setting_auto_clear_custom)
+        )
+
+        var checkedIndex = autoClearPresetSeconds.indexOf(currentSeconds)
+        if (checkedIndex == -1) {
+            checkedIndex = if (currentSeconds > 0) 5 else 4
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.setting_auto_clear_dialog_title)
+            .setSingleChoiceItems(options, checkedIndex) { dialog, which ->
+                if (which in autoClearPresetSeconds.indices) {
+                    val selected = autoClearPresetSeconds[which]
+                    prefs.edit().putInt(Constants.KEY_AUTO_CLEAR_SECONDS, selected).apply()
+                    updateAutoClearDisplay(selected)
+                    dialog.dismiss()
+                } else if (which == 5) {
+                    dialog.dismiss()
+                    showCustomAutoClearDialog()
+                }
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun showCustomAutoClearDialog() {
+        val current = prefs.getInt(Constants.KEY_AUTO_CLEAR_SECONDS, Constants.DEFAULT_AUTO_CLEAR_SECONDS)
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.setting_auto_clear_custom_hint)
+            if (current > 0) {
+                setText(current.toString())
+                setSelection(text.length)
+            }
+            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+            setHintTextColor(ContextCompat.getColor(context, R.color.text_muted))
+        }
+
+        val container = FrameLayout(this).apply {
+            val dp24 = (24 * resources.displayMetrics.density).toInt()
+            val dp8 = (8 * resources.displayMetrics.density).toInt()
+            setPadding(dp24, dp8, dp24, 0)
+            addView(input)
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.setting_auto_clear_custom_title)
+            .setView(container)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                val seconds = input.text.toString().trim().toIntOrNull()
+                if (seconds != null && seconds in 3..60) {
+                    prefs.edit().putInt(Constants.KEY_AUTO_CLEAR_SECONDS, seconds).apply()
+                    updateAutoClearDisplay(seconds)
+                } else {
+                    Toast.makeText(this, R.string.setting_auto_clear_custom_error, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun showThresholdDialog() {
+        val current = prefs.getInt(Constants.KEY_DISTANCE_THRESHOLD, Constants.DEFAULT_DISTANCE_THRESHOLD_METERS)
+        val options = arrayOf(
+            "30 m",
+            "50 m",
+            "100 m",
+            "200 m",
+            getString(R.string.setting_distance_threshold_custom)
+        )
+
+        var checkedIndex = thresholdPresetOptions.indexOf(current)
+        if (checkedIndex == -1) {
+            checkedIndex = 4
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.setting_distance_threshold_dialog_title)
+            .setSingleChoiceItems(options, checkedIndex) { dialog, which ->
+                if (which in thresholdPresetOptions.indices) {
+                    val selected = thresholdPresetOptions[which]
+                    prefs.edit().putInt(Constants.KEY_DISTANCE_THRESHOLD, selected).apply()
+                    NavigationProcessor.instance.distanceThresholdMeters = selected
+                    binding.tvThresholdValue.text = "$selected m"
+                    dialog.dismiss()
+                } else if (which == 4) {
+                    dialog.dismiss()
+                    showCustomThresholdDialog()
+                }
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun showCustomThresholdDialog() {
+        val current = prefs.getInt(Constants.KEY_DISTANCE_THRESHOLD, Constants.DEFAULT_DISTANCE_THRESHOLD_METERS)
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.setting_distance_threshold_custom_hint)
+            if (current > 0) {
+                setText(current.toString())
+                setSelection(text.length)
+            }
+            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+            setHintTextColor(ContextCompat.getColor(context, R.color.text_muted))
+        }
+
+        val container = FrameLayout(this).apply {
+            val dp24 = (24 * resources.displayMetrics.density).toInt()
+            val dp8 = (8 * resources.displayMetrics.density).toInt()
+            setPadding(dp24, dp8, dp24, 0)
+            addView(input)
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.setting_distance_threshold_custom_title)
+            .setView(container)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                val meters = input.text.toString().trim().toIntOrNull()
+                if (meters != null && meters in 10..500) {
+                    prefs.edit().putInt(Constants.KEY_DISTANCE_THRESHOLD, meters).apply()
+                    NavigationProcessor.instance.distanceThresholdMeters = meters
+                    binding.tvThresholdValue.text = "$meters m"
+                } else {
+                    Toast.makeText(this, R.string.setting_distance_threshold_custom_error, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun showPrivacyAndLicensesDialog() {
+        val options = arrayOf(
+            getString(R.string.privacy_dialog_title),
+            getString(R.string.licenses_dialog_title)
+        )
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.setting_privacy_licenses_title)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showPrivacyDialog()
+                    1 -> showLicensesDialog()
+                }
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun showPrivacyDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.privacy_dialog_title)
+            .setMessage(R.string.privacy_dialog_content)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun showLicensesDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.licenses_dialog_title)
+            .setMessage(R.string.licenses_dialog_content)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun sendQuickTestNotification() {
+        val isId = prefs.getString(Constants.KEY_NOTIFICATION_LANGUAGE, Constants.DEFAULT_LANGUAGE) == Constants.LANGUAGE_ID
+        val showStreet = prefs.getBoolean(Constants.KEY_SHOW_STREET_NAME, true)
+
+        val testInstruction = NavigationInstruction(
+            direction = DirectionType.LEFT,
+            distanceMeters = 250,
+            streetName = "Jl. Slamet Riyadi",
+            instructionText = if (isId) "Belok kiri" else "Turn left",
+            rawText = if (isId) "Belok kiri dalam 250 m\nJl. Slamet Riyadi" else "Turn left in 250 m\nJl. Slamet Riyadi"
+        )
+
+        NavigationProcessor.instance.process(testInstruction)
+        notificationManager.postOrUpdate(testInstruction, showStreet)
+        updateStatus()
+
+        Toast.makeText(this, R.string.action_send_test, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun updateStatus() {
+        val hasListenerAccess = NotificationAccessChecker.isNotificationAccessGranted(this)
+        val isServiceConnected = NavigationProcessor.instance.isListenerConnected
+        val isMapsInstalled = NotificationAccessChecker.isPackageInstalled(this, Constants.GOOGLE_MAPS_PACKAGE)
+        val isPostNotifGranted = NotificationAccessChecker.isPostNotificationGranted(this)
+        val isIgnoringBattery = BatteryOptimizationHelper.isIgnoringBatteryOptimizations(this)
+
+        val processor = NavigationProcessor.instance
+        val activeInstruction = processor.lastInstruction
+        val hasActiveNav = activeInstruction != null
+
+        // 1. Primary Service Status in Header Surface
+        if (hasListenerAccess && isServiceConnected) {
+            binding.ivServiceDot.setColorFilter(ContextCompat.getColor(this, R.color.status_positive))
+            if (hasActiveNav) {
+                binding.tvServiceStatus.setText(R.string.status_nav_active)
+                binding.tvServiceDesc.setText(R.string.status_active_desc)
+            } else {
+                binding.tvServiceStatus.setText(R.string.status_service_active)
+                binding.tvServiceDesc.setText(R.string.status_ready_desc)
+            }
+            binding.btnEnableAccess.visibility = View.GONE
+        } else if (hasListenerAccess && !isServiceConnected) {
+            binding.ivServiceDot.setColorFilter(ContextCompat.getColor(this, R.color.status_warning))
+            binding.tvServiceStatus.setText(R.string.status_service_connecting)
+            binding.tvServiceDesc.setText(R.string.status_service_connecting_desc)
+            binding.btnEnableAccess.visibility = View.VISIBLE
+            binding.btnEnableAccess.setText(R.string.action_fix_setup)
+            binding.btnEnableAccess.setOnClickListener {
+                NotificationAccessChecker.rebindListener(this)
+                startActivity(NotificationAccessChecker.createNotificationAccessIntent())
+            }
+        } else {
+            binding.ivServiceDot.setColorFilter(ContextCompat.getColor(this, R.color.status_warning))
+            binding.tvServiceStatus.setText(R.string.status_service_inactive)
+            binding.tvServiceDesc.setText(R.string.status_inactive_desc)
+            binding.btnEnableAccess.visibility = View.VISIBLE
+            binding.btnEnableAccess.setText(R.string.action_open_settings)
+            binding.btnEnableAccess.setOnClickListener {
+                startActivity(NotificationAccessChecker.createNotificationAccessIntent())
+            }
+        }
+
+        // 2. Primary Navigation Preview
+        if (activeInstruction != null) {
+            binding.layoutNavActive.visibility = View.VISIBLE
+            binding.layoutNavEmpty.visibility = View.GONE
+
+            binding.ivNavDirection.setImageResource(activeInstruction.direction.getIconRes())
+
+            val distanceText = activeInstruction.formatDistance()
+            if (distanceText != null) {
+                binding.tvNavDistance.text = distanceText
+                binding.tvNavDistance.visibility = View.VISIBLE
+            } else {
+                binding.tvNavDistance.visibility = View.GONE
+            }
+
+            binding.tvNavInstruction.text = activeInstruction.instructionText
+
+            if (!activeInstruction.streetName.isNullOrBlank()) {
+                binding.tvNavStreet.text = activeInstruction.streetName
+                binding.tvNavStreet.visibility = View.VISIBLE
+            } else {
+                binding.tvNavStreet.visibility = View.GONE
+            }
+        } else {
+            binding.layoutNavActive.visibility = View.GONE
+            binding.layoutNavEmpty.visibility = View.VISIBLE
+        }
+
+        // 3. Help / System Status Values
+        if (hasListenerAccess) {
+            binding.tvNotificationStatus.setText(R.string.status_active)
+            binding.tvNotificationStatus.setTextColor(ContextCompat.getColor(this, R.color.status_positive))
+        } else {
+            binding.tvNotificationStatus.setText(R.string.status_action_needed)
+            binding.tvNotificationStatus.setTextColor(ContextCompat.getColor(this, R.color.status_warning))
+        }
+
+        if (isPostNotifGranted) {
+            binding.tvAndroidNotifStatus.setText(R.string.status_enabled)
+            binding.tvAndroidNotifStatus.setTextColor(ContextCompat.getColor(this, R.color.status_positive))
+        } else {
+            binding.tvAndroidNotifStatus.setText(R.string.status_action_needed)
+            binding.tvAndroidNotifStatus.setTextColor(ContextCompat.getColor(this, R.color.status_warning))
+        }
+
+        if (isIgnoringBattery) {
+            binding.tvBatteryStatus.setText(R.string.status_active)
+            binding.tvBatteryStatus.setTextColor(ContextCompat.getColor(this, R.color.status_positive))
+        } else {
+            binding.tvBatteryStatus.setText(R.string.status_review)
+            binding.tvBatteryStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+        }
+
+        when {
+            hasActiveNav -> {
+                binding.tvMapsStatus.setText(R.string.status_maps_active)
+                binding.tvMapsStatus.setTextColor(ContextCompat.getColor(this, R.color.status_positive))
+            }
+            isMapsInstalled -> {
+                binding.tvMapsStatus.setText(R.string.status_ready)
+                binding.tvMapsStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+            }
+            else -> {
+                binding.tvMapsStatus.setText(R.string.status_maps_not_installed)
+                binding.tvMapsStatus.setTextColor(ContextCompat.getColor(this, R.color.status_warning))
+            }
+        }
+
+        // 4. Footer Timestamp
+        val lastTs = processor.lastEventTimestamp
+        if (lastTs > 0) {
+            val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
+            binding.tvLastEvent.text = "${getString(R.string.label_last_event_prefix)} · ${sdf.format(Date(lastTs))}"
+        } else {
+            binding.tvLastEvent.setText(R.string.label_no_events)
+        }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+}

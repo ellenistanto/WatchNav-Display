@@ -1,0 +1,145 @@
+<resources>
+    <string name="app_name">WatchNav Display</string>
+    <string name="tagline">Navigation companion for smartwatch</string>
+
+    <!-- Home Status -->
+    <string name="status_service_active">Ready</string>
+    <string name="status_service_inactive">Setup required</string>
+    <string name="status_service_connecting">Listener reconnecting</string>
+    <string name="status_service_connecting_desc">Re-linking Android notification listener service</string>
+    <string name="action_fix_setup">Reconnect listener</string>
+    <string name="status_ready_desc">Start a route in Google Maps. WatchNav Display will show supported navigation instructions on your wearable.</string>
+    <string name="status_active_desc">Listening for Google Maps navigation updates</string>
+    <string name="status_inactive_desc">Notification access is needed to read Google Maps navigation updates.</string>
+
+    <string name="label_google_maps">Google Maps</string>
+    <string name="status_maps_listening">Listening for navigation</string>
+    <string name="status_maps_active">Navigation detected</string>
+    <string name="status_maps_not_installed">Not installed</string>
+
+    <string name="label_notifications">Notification Access</string>
+    <string name="status_notif_granted">Access granted</string>
+    <string name="status_notif_missing">Not configured</string>
+
+
+    <!-- System & Preview Labels per design.md -->
+    <string name="label_system_section">SYSTEM</string>
+    <string name="label_test_section">TEST NAVIGATION</string>
+    <string name="label_android_notifications">Android notifications</string>
+    <string name="status_enabled">Enabled</string>
+    <string name="status_disabled">Disabled</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_active">Active</string>
+    <string name="status_action_needed">Action needed</string>
+    <string name="status_review">Review</string>
+    <string name="status_on">On</string>
+    <string name="status_off">Off</string>
+    <string name="status_nav_active">Navigation active</string>
+    <string name="status_nav_active_desc">Google Maps is being monitored</string>
+    <string name="status_no_nav_title">No navigation detected yet</string>
+    <string name="status_no_nav_desc">Start a route in Google Maps. WatchNav Display will show the latest instruction here.</string>
+    <string name="test_nav_subtitle">Simulate navigation without opening Google Maps</string>
+    <string name="label_directions_section">DIRECTIONS</string>
+    <string name="action_open_test_tool">Open full simulation tool</string>
+    <string name="label_last_event_prefix">Last event</string>
+    <string name="label_no_events">No events yet</string>
+
+
+    <!-- Actions -->
+    <string name="action_enable_bandnav">Enable WatchNav Display</string>
+    <string name="action_test_nav">Test Navigation</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_send_test">Send test notification</string>
+    <string name="action_clear_notification">Clear notification</string>
+
+    <!-- Test Navigation -->
+    <string name="test_navigation_title">Test Navigation</string>
+    <string name="test_presets_label">Presets</string>
+    <string name="preset_left">Left</string>
+    <string name="preset_right">Right</string>
+    <string name="preset_straight">Straight</string>
+    <string name="preset_uturn">U-turn</string>
+    <string name="preset_arrival">Arrival</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="section_navigation">Navigation</string>
+    <string name="setting_google_maps_title">Google Maps integration</string>
+    <string name="setting_google_maps_desc">Read turn-by-turn navigation updates</string>
+    <string name="setting_show_street_title">Show street name</string>
+    <string name="setting_show_street_desc">Include street name when available</string>
+    <string name="setting_distance_threshold_title">Turn alert distance</string>
+    <string name="setting_distance_threshold_desc">Notify when approaching turn within set distance (default 50 m)</string>
+    <string name="setting_distance_threshold_dialog_title">Turn alert distance</string>
+    <string name="setting_distance_threshold_custom">Custom…</string>
+    <string name="setting_distance_threshold_custom_title">Enter custom distance</string>
+    <string name="setting_distance_threshold_custom_hint">Meters (10 - 500)</string>
+    <string name="setting_distance_threshold_custom_error">Please enter between 10 and 500 meters</string>
+    <string name="setting_language_title">Notification language</string>
+    <string name="setting_language_desc">Language used for turn-by-turn notification text</string>
+    <string name="lang_english">English</string>
+    <string name="lang_indonesian">Bahasa Indonesia</string>
+
+    <string name="setting_distance_format">Distance format</string>
+    <string name="setting_distance_format_auto">Auto</string>
+    <string name="setting_auto_clear_title">Auto-clear notification</string>
+    <string name="setting_auto_clear_desc">Automatically dismiss notification from smartband after set seconds</string>
+    <string name="setting_auto_clear_dialog_title">Auto-clear delay</string>
+    <string name="setting_auto_clear_disabled">Disabled</string>
+    <string name="setting_auto_clear_custom">Custom…</string>
+    <string name="setting_auto_clear_custom_title">Enter custom seconds</string>
+    <string name="setting_auto_clear_custom_hint">Seconds (3 - 60)</string>
+    <string name="setting_auto_clear_custom_error">Please enter between 3 and 60 seconds</string>
+    <string name="setting_phone_vibration_title">Vibrate phone</string>
+    <string name="setting_phone_vibration_desc">Allow phone to vibrate (turn off to vibrate smartwatch only)</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+
+    <string name="section_system">System</string>
+    <string name="setting_notif_access_title">Notification Listener Access</string>
+    <string name="setting_notif_perm_title">Android Notification Permission</string>
+    <string name="setting_battery_title">Battery Optimization</string>
+    <string name="setting_battery_desc">Review OEM background restrictions</string>
+
+    <string name="section_permissions_delivery">Permissions &amp; Delivery</string>
+    <string name="section_about">About</string>
+    <string name="setting_privacy_title">Privacy</string>
+    <string name="setting_privacy_desc">WatchNav Display processes navigation notifications locally on your phone. No external server is required.</string>
+    <string name="privacy_dialog_title">Privacy Policy</string>
+    <string name="privacy_dialog_content">WatchNav Display is built with a local-first privacy architecture:\n\n• Local Processing: Navigation notifications from Google Maps are parsed entirely on your device. No external server is required.\n• No Location Tracking: WatchNav Display does not collect, record, or transmit GPS location.\n• No Advertising or Analytics: No third-party tracking, advertising, or telemetry SDKs are included.\n• Zero History Retention: Notification contents are processed in memory and never stored in a history database.\n• Permission Usage: Notification Access is used solely to detect active route updates, and notification posting is used solely to deliver compact instructions to your smartwatch companion.</string>
+    <string name="setting_licenses_title">Open-source licenses</string>
+    <string name="setting_licenses_desc">View open-source library licenses</string>
+    <string name="licenses_dialog_title">Open-source licenses</string>
+    <string name="licenses_dialog_content">WatchNav Display is built with open-source software:\n\n• AndroidX Core KTX, AppCompat (Apache 2.0)\n• Material Components for Android (Apache 2.0)\n• Kotlin Standard Library (Apache 2.0)</string>
+    <string name="section_help">Help</string>
+    <string name="setting_notif_access_subtitle">Enable notification access to read route updates</string>
+    <string name="setting_android_notif_subtitle">Allow posting alerts to wearable companion</string>
+    <string name="setting_privacy_licenses_title">Privacy &amp; Licenses</string>
+    <string name="setting_privacy_licenses_desc">Local-first data processing &amp; open-source notices</string>
+    <string name="label_version">Version</string>
+    <string name="app_version_name">1.0.0</string>
+
+    <!-- Test Navigation Tooling -->
+    <string name="preset_roundabout">Roundabout</string>
+    <string name="action_simulate_route">Simulate route</string>
+    <string name="hint_street_name">Street name</string>
+    <string name="label_distance_presets">DISTANCE</string>
+    <string name="label_more_test_tools">MORE TEST TOOLS</string>
+
+    <string name="section_diagnostics">Diagnostics</string>
+    <string name="diag_listener_status">Listener service</string>
+    <string name="diag_post_notif_status">Notification permission</string>
+    <string name="diag_maps_status">Google Maps</string>
+    <string name="diag_last_direction">Last direction</string>
+    <string name="diag_last_distance">Last distance</string>
+    <string name="diag_last_instruction">Last instruction</string>
+    <string name="diag_last_timestamp">Last update</string>
+    <string name="diag_parser_status">Parser status</string>
+
+    <!-- Notification Channel -->
+    <string name="notif_channel_name">Navigation Updates</string>
+    <string name="notif_channel_desc">Active navigation instructions formatted for smartwatch</string>
+    <string name="notif_channel_silent_name">Navigation Updates (Silent Phone)</string>
+    <string name="notif_channel_silent_desc">Active navigation instructions without phone vibration</string>
+</resources>
