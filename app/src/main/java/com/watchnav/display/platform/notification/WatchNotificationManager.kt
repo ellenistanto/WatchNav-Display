@@ -42,7 +42,7 @@ class WatchNotificationManager(
                 manager.deleteNotificationChannel("bandnav_nav_v2")
             } catch (_: Exception) {}
 
-            // Standard channel with phone vibration
+            // Standard channel with phone vibration & pop-up
             val vibChannel = NotificationChannel(
                 Constants.CHANNEL_ID_NAVIGATION,
                 context.getString(R.string.notif_channel_name),
@@ -55,7 +55,7 @@ class WatchNotificationManager(
             }
             manager.createNotificationChannel(vibChannel)
 
-            // Silent channel without phone vibration (wearable only)
+            // Silent channel with pop-up banner, without phone vibration
             val silentChannel = NotificationChannel(
                 Constants.CHANNEL_ID_NAVIGATION_SILENT,
                 context.getString(R.string.notif_channel_silent_name),
@@ -69,6 +69,34 @@ class WatchNotificationManager(
                 lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             }
             manager.createNotificationChannel(silentChannel)
+
+            // Watch-only channel: No pop-up banner, silent on phone
+            val watchOnlyChannel = NotificationChannel(
+                Constants.CHANNEL_ID_NAVIGATION_WATCH_ONLY,
+                context.getString(R.string.notif_channel_watch_only_name),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = context.getString(R.string.notif_channel_watch_only_desc)
+                setShowBadge(false)
+                enableVibration(false)
+                vibrationPattern = longArrayOf(0)
+                setSound(null, null)
+                lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannel(watchOnlyChannel)
+
+            // Vibration without pop-up channel: Vibrate phone, but no pop-up banner
+            val vibNoPopupChannel = NotificationChannel(
+                Constants.CHANNEL_ID_NAVIGATION_VIB_NO_POPUP,
+                context.getString(R.string.notif_channel_vib_no_popup_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = context.getString(R.string.notif_channel_vib_no_popup_desc)
+                setShowBadge(false)
+                enableVibration(true)
+                lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannel(vibNoPopupChannel)
         }
     }
 
@@ -93,14 +121,29 @@ class WatchNotificationManager(
 
         val prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
         val phoneVibration = prefs.getBoolean(Constants.KEY_PHONE_VIBRATION, Constants.DEFAULT_PHONE_VIBRATION)
-        val channelId = if (phoneVibration) Constants.CHANNEL_ID_NAVIGATION else Constants.CHANNEL_ID_NAVIGATION_SILENT
+        val phonePopup = prefs.getBoolean(Constants.KEY_PHONE_POPUP, Constants.DEFAULT_PHONE_POPUP)
+
+        val channelId = when {
+            phonePopup && phoneVibration -> Constants.CHANNEL_ID_NAVIGATION
+            phonePopup && !phoneVibration -> Constants.CHANNEL_ID_NAVIGATION_SILENT
+            !phonePopup && phoneVibration -> Constants.CHANNEL_ID_NAVIGATION_VIB_NO_POPUP
+            else -> Constants.CHANNEL_ID_NAVIGATION_WATCH_ONLY
+        }
+
+        val priority = when {
+            phonePopup -> NotificationCompat.PRIORITY_HIGH
+            phoneVibration -> NotificationCompat.PRIORITY_DEFAULT
+            else -> NotificationCompat.PRIORITY_LOW
+        }
 
         val lang = prefs.getString(Constants.KEY_NOTIFICATION_LANGUAGE, Constants.DEFAULT_LANGUAGE)
             ?: Constants.DEFAULT_LANGUAGE
         val isId = lang == Constants.LANGUAGE_ID
+        val showEta = prefs.getBoolean(Constants.KEY_SHOW_ETA, Constants.DEFAULT_SHOW_ETA)
+        val showTripDistance = prefs.getBoolean(Constants.KEY_SHOW_TRIP_DISTANCE, Constants.DEFAULT_SHOW_TRIP_DISTANCE)
 
         val title = formatTitle(instruction)
-        val body = formatBody(instruction, showStreetName, isId)
+        val body = formatBody(instruction, showStreetName, showEta, showTripDistance, isId)
 
         val iconRes = getDirectionIconRes(instruction.direction)
 
@@ -116,11 +159,11 @@ class WatchNotificationManager(
                     .setBigContentTitle(title)
                     .bigText(body)
             )
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(priority)
             .setOngoing(false)
             .setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(pendingIntent)
 
         if (!phoneVibration) {
@@ -222,28 +265,47 @@ class WatchNotificationManager(
     private fun formatBody(
         instruction: NavigationInstruction,
         showStreetName: Boolean,
+        showEta: Boolean,
+        showTripDistance: Boolean,
         isId: Boolean
     ): String {
         val street = instruction.streetName
-        if (showStreetName && !street.isNullOrBlank()) {
-            return street
-        }
-
-        return when (instruction.direction) {
-            DirectionType.ARRIVAL -> if (isId) "Telah sampai di tujuan" else "Destination reached"
-            DirectionType.STRAIGHT -> if (isId) "Ikuti petunjuk rute" else "Follow the route"
-            DirectionType.LEFT, DirectionType.SLIGHT_LEFT -> if (isId) "Belok kiri di depan" else "Turn left ahead"
-            DirectionType.RIGHT, DirectionType.SLIGHT_RIGHT -> if (isId) "Belok kanan di depan" else "Turn right ahead"
-            DirectionType.U_TURN -> if (isId) "Putar balik di depan" else "Make a U-turn ahead"
-            DirectionType.ROUNDABOUT -> if (isId) "Masuk ke bundaran" else "Enter roundabout"
-            DirectionType.UNKNOWN -> {
-                if (instruction.instructionText.isNotBlank()) {
-                    instruction.instructionText
-                } else {
-                    if (isId) "Ikuti petunjuk rute" else "Follow the route"
+        val baseText = if (showStreetName && !street.isNullOrBlank()) {
+            street
+        } else {
+            when (instruction.direction) {
+                DirectionType.ARRIVAL -> if (isId) "Telah sampai di tujuan" else "Destination reached"
+                DirectionType.REROUTING -> if (isId) "Mencari jalur alternatif" else "Finding alternative route"
+                DirectionType.STRAIGHT -> if (isId) "Ikuti petunjuk rute" else "Follow the route"
+                DirectionType.LEFT, DirectionType.SLIGHT_LEFT -> if (isId) "Belok kiri di depan" else "Turn left ahead"
+                DirectionType.RIGHT, DirectionType.SLIGHT_RIGHT -> if (isId) "Belok kanan di depan" else "Turn right ahead"
+                DirectionType.U_TURN -> if (isId) "Putar balik di depan" else "Make a U-turn ahead"
+                DirectionType.ROUNDABOUT -> if (isId) "Masuk ke bundaran" else "Enter roundabout"
+                DirectionType.UNKNOWN -> {
+                    if (instruction.instructionText.isNotBlank()) {
+                        instruction.instructionText
+                    } else {
+                        if (isId) "Ikuti petunjuk rute" else "Follow the route"
+                    }
                 }
             }
         }
+
+        val lines = mutableListOf<String>()
+        if (baseText.isNotBlank()) {
+            lines.add(baseText)
+        }
+
+        if (showEta && !instruction.eta.isNullOrBlank()) {
+            lines.add("ETA ${instruction.eta}")
+        }
+
+        val tripDistance = instruction.tripDistance
+        if (showTripDistance && !tripDistance.isNullOrBlank()) {
+            lines.add(tripDistance.replace(" ", "\u00A0"))
+        }
+
+        return lines.joinToString("\n")
     }
 
     @DrawableRes

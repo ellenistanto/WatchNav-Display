@@ -1,15 +1,17 @@
 # WatchNav Display
 
-Navigation companion for smartwatch: an Android utility that bridges Google Maps turn-by-turn navigation notifications to smartwatches and smartbands via their phone companion apps.
+Navigation companion for smartwatch: an Android and iOS utility that delivers compact turn-by-turn navigation notifications to smartwatches and smartbands.
 
 ## Overview
 
-WatchNav Display listens to active turn-by-turn navigation notifications from Google Maps, extracts the direction type, distance, and road name, and reformats them into clean, compact notifications. These formatted notifications are forwarded by your smartwatch companion app to display turn prompts and arrival alerts directly on the wearable screen.
+- **Android**: Listens to active turn-by-turn navigation notifications from Google Maps, extracts the direction type, distance, and road name, and reformats them into clean, compact notifications forwarded by your smartwatch companion app.
+- **iOS**: Because iOS sandboxing does not allow third-party apps to read notifications from other apps (such as Google Maps), the iOS app provides built-in turn-by-turn route search and GPS navigation via Apple MapKit (`MKDirections` + `CoreLocation`), posting compact local notifications that iOS forwards to your paired smartwatch/smartband over Bluetooth (ANCS).
 
-The app requires no custom firmware, no device rooting, no backend server, and no Bluetooth reverse engineering. All processing occurs locally on the Android device.
+The app requires no custom firmware, no device rooting/jailbreaking, no backend server, and no Bluetooth reverse engineering. All processing occurs locally on the device.
 
 ## Architecture
 
+### Android
 ```text
 [ Google Maps ]
       ↓ (Posts navigation status notification)
@@ -20,6 +22,19 @@ The app requires no custom firmware, no device rooting, no backend server, and n
 [ WatchNotificationManager ]
       ↓ (Generates compact, wearable-friendly notification)
 [ Wearable Companion App ]
+      ↓ (Forwards notification over Bluetooth)
+[ Smartwatch / Smartband Display ]
+```
+
+### iOS
+```text
+[ Apple MapKit (MKDirections + CoreLocation) ]
+      ↓ (Tracks route progress and distance to next maneuver)
+[ DirectionParser & NavigationProcessor ]
+      ↓ (Debounces updates based on distance threshold)
+[ NotificationService (UNUserNotificationCenter) ]
+      ↓ (Posts compact local notification)
+[ iOS Bluetooth ANCS / Companion App ]
       ↓ (Forwards notification over Bluetooth)
 [ Smartwatch / Smartband Display ]
 ```
@@ -37,10 +52,17 @@ The app requires no custom firmware, no device rooting, no backend server, and n
 
 ## Requirements
 
+### Android
 - **Android Version**: Android 8.0 (API level 26) or higher.
 - **Navigation App**: Google Maps (`com.google.android.apps.maps`).
 - **Companion App**: The official companion app for your smartwatch/smartband with notifications enabled for WatchNav Display.
 - **Hardware**: Smartwatch or smartband receiving Android notifications via phone companion apps.
+
+### iOS
+- **iOS Version**: iOS 16.0 or higher.
+- **Navigation Engine**: Built-in Apple MapKit (`MKDirections` + `CoreLocation`). No external Google Maps app required.
+- **Bluetooth / Companion App**: iPhone Bluetooth **Share System Notifications** enabled for your smartwatch/smartband (and WatchNav Display enabled in your companion app's notification settings if applicable).
+- **Build Environment**: macOS with Xcode 15+ (for building from source or exporting an `.ipa`).
 
 ## Setup Instructions
 
@@ -60,6 +82,7 @@ The app requires no custom firmware, no device rooting, no backend server, and n
 
 ## Project Structure
 
+### Android
 ```text
 app/src/main/java/com/watchnav/display/
 ├── WatchNavApp.kt                            # Application entry point
@@ -88,6 +111,31 @@ app/src/main/java/com/watchnav/display/
 └── util/
     ├── Constants.kt                          # App constants and preference keys
     └── Logger.kt                             # Scoped logging utility
+```
+
+### iOS
+```text
+ios/
+├── WatchNavDisplay.xcodeproj/                # Xcode project
+└── WatchNavDisplay/
+    ├── WatchNavDisplayApp.swift              # SwiftUI app entry point
+    ├── Info.plist                            # Location & background mode permissions
+    ├── Models/
+    │   ├── DirectionType.swift               # Direction types, symbols, and SF Symbols
+    │   └── NavigationInstruction.swift       # Instruction data model and formatter
+    ├── Services/
+    │   ├── AppSettings.swift                 # UserDefaults-backed configuration
+    │   ├── DirectionParser.swift             # MapKit step instruction parser
+    │   ├── MapNavigationService.swift        # CoreLocation + MKDirections route tracker
+    │   ├── NavigationProcessor.swift         # Debounce and alert threshold engine
+    │   └── NotificationService.swift         # UNUserNotificationCenter & auto-clear
+    ├── Theme/
+    │   └── AppTheme.swift                    # Dark UI palette and card modifiers
+    └── Views/
+        ├── MainView.swift                    # Route search, map, and live preview
+        ├── RouteMapView.swift                # MKMapView route overlay wrapper
+        ├── SettingsView.swift                # Threshold, language, and display settings
+        └── TestNavigationView.swift          # Turn presets and route playback simulator
 ```
 
 ## Building and Testing
@@ -143,6 +191,68 @@ On Windows PowerShell (if ADB is not configured in system PATH):
 3. **Live Google Maps Testing**:
    - Start active route navigation in Google Maps.
    - Return to WatchNav Display to verify the status indicator changes to **Navigation active** with live turn-by-turn distance and direction updates.
+
+## Building and Installing on iOS
+
+### Prerequisites
+- macOS with **Xcode 15** or newer
+- iPhone running **iOS 16.0** or newer
+- An Apple ID (free Apple ID works for personal device builds with 7-day re-signing; a paid Apple Developer account is required for 1-year signing)
+
+### Option 1: Direct Install via Xcode + USB Cable
+
+1. **Open the Project**:
+   ```bash
+   open ios/WatchNavDisplay.xcodeproj
+   ```
+2. **Configure Signing**:
+   - Select the **WatchNavDisplay** project in the left navigator.
+   - Select the **WatchNavDisplay** target → **Signing & Capabilities**.
+   - Check **Automatically manage signing**, choose your **Team** (your Apple ID), and change **Bundle Identifier** if needed (for example, `com.yourname.watchnav.display`) so it is unique to your Apple ID.
+3. **Connect & Run**:
+   - Connect your iPhone via USB and unlock it.
+   - Select your iPhone as the run destination in Xcode and press **Cmd + R** (Run).
+4. **Trust Developer Certificate on iPhone** (first install with a free Apple ID):
+   - Open **Settings** → **General** → **VPN & Device Management**.
+   - Tap your Apple ID under **Developer App** and tap **Trust**.
+   - On iOS 16+, also enable **Settings** → **Privacy & Security** → **Developer Mode** if prompted.
+
+### Option 2: Sideloading `.ipa` (AltStore / SideStore / Sideloadly)
+
+1. **Get an `.ipa` file** (either **without a Mac** via GitHub Actions, or exported from Xcode on macOS):
+   - **Without a Mac (GitHub Actions)**:
+     1. Push this repository to GitHub (or open the **Actions** tab → **Build iOS IPA** → **Run workflow**).
+     2. Once the workflow finishes, download the **`WatchNavDisplay-iOS-unsigned`** artifact and extract `WatchNavDisplay.ipa` on Windows.
+   - **With a Mac (Xcode)**:
+     1. In Xcode, select **Any iOS Device (arm64)** as the destination and run **Product** → **Archive** (or via CLI):
+        ```bash
+        xcodebuild -project ios/WatchNavDisplay.xcodeproj \
+          -scheme WatchNavDisplay \
+          -configuration Release \
+          -archivePath build/WatchNavDisplay.xcarchive \
+          archive
+        ```
+     2. Export the `.ipa` from the Xcode Organizer (**Distribute App** → **Debugging** / **Ad Hoc** / **Development**).
+     3. If you do not have a paid developer account, package the `.app` inside `Payload/WatchNavDisplay.app` and zip it as `WatchNavDisplay.ipa` for sideloading tools to re-sign.
+2. **Install onto iPhone (Windows or macOS)**:
+   - **Sideloadly (Windows / macOS)**: Connect your iPhone via USB, drag `WatchNavDisplay.ipa` into Sideloadly, enter your Apple ID, and click **Start** (Sideloadly signs the `.ipa` automatically).
+   - **AltStore / AltServer (Windows / macOS)**: Install AltStore on your iPhone via AltServer, open AltStore → **My Apps** → **+** → select `WatchNavDisplay.ipa` (supports Wi-Fi 7-day refresh).
+   - Trust the developer certificate in **Settings** → **General** → **VPN & Device Management** on your iPhone (and enable **Privacy & Security** → **Developer Mode** on iOS 16+ if prompted).
+
+### iOS On-Device Setup & Verification
+
+1. **Grant Permissions**:
+   - Open **WatchNav Display** on your iPhone.
+   - Tap **Allow** for **Notifications** and **Location Access** (choose **Always** in **Settings** → **WatchNav Display** → **Location** so turn prompts continue when the screen is locked).
+2. **Enable Smartwatch Forwarding**:
+   - Open **Settings** → **Bluetooth** on your iPhone.
+   - Tap the **(i)** icon next to your smartwatch/smartband and ensure **Share System Notifications** is turned **On**.
+   - If your wearable uses a companion app (such as Zepp, Mi Fitness, Garmin Connect, Huawei Health), also enable notifications for **WatchNav Display** inside the companion app.
+3. **Simulation Testing (No GPS required)**:
+   - Tap **Left** in the header or tap the **Play** icon to open **Test Navigation**.
+   - Trigger individual turn presets or **Start Route Simulation** and confirm the notification appears on your smartwatch.
+4. **Live Apple MapKit Testing**:
+   - Search a destination in the **Route Navigation (Apple Maps)** card and tap a result to start turn-by-turn navigation.
 
 ## License
 

@@ -1,4 +1,4 @@
-﻿package com.watchnav.display.data.parser
+package com.watchnav.display.data.parser
 
 import com.watchnav.display.data.model.DirectionType
 import com.watchnav.display.data.model.NavigationInstruction
@@ -98,14 +98,99 @@ class GoogleMapsParser(
         // 4. Clean Instruction Text formatted in chosen language
         val instructionText = buildInstructionText(direction, sourceTextForDirection, rawFull)
 
+        // 5. Extract Estimated Time of Arrival (ETA)
+        val eta = extractEta(subText = subText, bigText = bigText, text = text, title = title)
+
+        // 6. Extract Trip Distance (remaining trip length)
+        val tripDistance = extractTripDistance(subText = subText, bigText = bigText, maneuverDistanceMeters = distance)
+
         return NavigationInstruction(
             direction = direction,
             distanceMeters = distance,
             streetName = streetName,
             instructionText = instructionText,
             rawText = rawFull,
+            eta = eta,
+            tripDistance = tripDistance,
             timestamp = System.currentTimeMillis()
         )
+    }
+
+    fun extractTripDistance(
+        subText: String? = null,
+        bigText: String? = null,
+        maneuverDistanceMeters: Int? = null
+    ): String? {
+        val distanceRegex = Regex(
+            """\b(\d+(?:[.,]\d+)?\s*(?:km|m|mi))\b""",
+            RegexOption.IGNORE_CASE
+        )
+
+        for (source in listOfNotNull(subText, bigText)) {
+            if (source.isBlank()) continue
+
+            val explicitMatch = Regex(
+                """\b(?:trip|sisa|remaining|jarak)\s*[:.]?\s*(\d+(?:[.,]\d+)?\s*(?:km|m|mi))\b""",
+                RegexOption.IGNORE_CASE
+            ).find(source)
+            if (explicitMatch != null) {
+                return explicitMatch.groupValues[1].trim()
+            }
+
+            val isTripSummary = source.contains("·") || source.contains("•") ||
+                    source.contains("min", ignoreCase = true) ||
+                    source.contains("mnt", ignoreCase = true) ||
+                    source.contains("jam", ignoreCase = true) ||
+                    source.contains("hr", ignoreCase = true)
+
+            val match = distanceRegex.find(source)
+            if (match != null) {
+                val candidate = match.groupValues[1].trim()
+                if (isTripSummary || maneuverDistanceMeters != null) {
+                    return candidate
+                }
+            }
+        }
+        return null
+    }
+
+    fun extractEta(
+        subText: String? = null,
+        bigText: String? = null,
+        text: String? = null,
+        title: String? = null
+    ): String? {
+        val explicitPrefixRegex = Regex(
+            """\b(?:eta|arrive|arriving|sampai|tiba)\s*[:.]?\s*([0-2]?\d[:.][0-5]\d(?:\s*(?:[AaPp][Mm]))?)\b""",
+            RegexOption.IGNORE_CASE
+        )
+
+        val timeRegex = Regex(
+            """\b((?:[01]?\d|2[0-3])[:.][0-5]\d(?:\s*(?:[AaPp][Mm]))?)(?!\s*(?:km|m\b|meter|mi\b|mph|kmh|km/h))""",
+            RegexOption.IGNORE_CASE
+        )
+
+        for (source in listOfNotNull(subText, bigText, text, title)) {
+            if (source.isBlank()) continue
+
+            val explicitMatch = explicitPrefixRegex.find(source)
+            if (explicitMatch != null) {
+                return cleanEtaCandidate(explicitMatch.groupValues[1])
+            }
+
+            val timeMatch = timeRegex.find(source)
+            if (timeMatch != null) {
+                val candidate = cleanEtaCandidate(timeMatch.groupValues[1])
+                if (candidate != null) return candidate
+            }
+        }
+
+        return null
+    }
+
+    private fun cleanEtaCandidate(raw: String): String? {
+        val trimmed = raw.trim()
+        return if (trimmed.isNotEmpty()) trimmed else null
     }
 
     private fun extractStreetName(title: String, text: String, bigText: String): String? {
@@ -171,6 +256,7 @@ class GoogleMapsParser(
         return if (language == Constants.LANGUAGE_ID) {
             when (direction) {
                 DirectionType.ARRIVAL -> "Anda telah tiba"
+                DirectionType.REROUTING -> "Menghitung rute baru..."
                 DirectionType.LEFT -> "Belok kiri"
                 DirectionType.RIGHT -> "Belok kanan"
                 DirectionType.STRAIGHT -> {
@@ -194,6 +280,7 @@ class GoogleMapsParser(
             // English default
             when (direction) {
                 DirectionType.ARRIVAL -> "You have arrived"
+                DirectionType.REROUTING -> "Recalculating route..."
                 DirectionType.LEFT -> "Turn left"
                 DirectionType.RIGHT -> "Turn right"
                 DirectionType.STRAIGHT -> {

@@ -1,4 +1,4 @@
-﻿package com.watchnav.display.ui
+package com.watchnav.display.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
@@ -65,6 +65,7 @@ class TestNavigationActivity : AppCompatActivity() {
             DirectionType.U_TURN -> if (isId) "Putar balik" else "Make a U-turn"
             DirectionType.ROUNDABOUT -> if (isId) "Di bundaran" else "At roundabout"
             DirectionType.ARRIVAL -> if (isId) "Anda telah tiba" else "You have arrived"
+            DirectionType.REROUTING -> if (isId) "Menghitung rute baru..." else "Recalculating route..."
             DirectionType.UNKNOWN -> if (isId) "Arah berikutnya" else "Next direction"
         }
     }
@@ -143,13 +144,17 @@ class TestNavigationActivity : AppCompatActivity() {
         val distText = if (selectedDistance != null) "$selectedDistance m" else ""
         val street = currentStreetName.ifBlank { null }
         val raw = "$text $distText\n${street.orEmpty()}".trim()
+        val nowCal = java.util.Calendar.getInstance().apply { add(java.util.Calendar.MINUTE, 25) }
+        val testEta = String.format(java.util.Locale.US, "%02d:%02d", nowCal.get(java.util.Calendar.HOUR_OF_DAY), nowCal.get(java.util.Calendar.MINUTE))
 
         return NavigationInstruction(
             direction = selectedDirection,
             distanceMeters = selectedDistance,
             streetName = street,
             instructionText = text,
-            rawText = raw
+            rawText = raw,
+            eta = testEta,
+            tripDistance = "12 km"
         )
     }
 

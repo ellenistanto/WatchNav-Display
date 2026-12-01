@@ -1,4 +1,4 @@
-﻿package com.watchnav.display
+package com.watchnav.display
 
 import com.watchnav.display.data.model.DirectionType
 import com.watchnav.display.data.model.NavigationInstruction
@@ -56,11 +56,29 @@ class ServiceAndNotificationTest {
             distanceMeters = 250,
             streetName = "Jl. Slamet Riyadi",
             instructionText = "Belok kiri",
-            rawText = "Belok kiri 250 m"
+            rawText = "Belok kiri 250 m",
+            eta = "18:45",
+            tripDistance = "12 km"
         )
-        val formatted = inst.formatCompact()
-        assertTrue(formatted.contains("← 250 m • Belok kiri"))
-        assertTrue(formatted.contains("Jl. Slamet Riyadi"))
+        val formattedFull = inst.formatCompact(showEta = true, showTripDistance = true)
+        assertTrue(formattedFull.contains("← 250 m • Belok kiri"))
+        assertTrue(formattedFull.contains("Jl. Slamet Riyadi"))
+        assertTrue(formattedFull.contains("ETA 18:45"))
+        assertTrue(formattedFull.contains("12\u00A0km"))
+        // Verify trip distance is placed on line below ETA
+        assertTrue(formattedFull.contains("ETA 18:45\n12\u00A0km"))
+
+        val formattedEtaOnly = inst.formatCompact(showEta = true, showTripDistance = false)
+        assertTrue(formattedEtaOnly.contains("ETA 18:45"))
+        assertTrue(!formattedEtaOnly.contains("12\u00A0km"))
+
+        val formattedTripOnly = inst.formatCompact(showEta = false, showTripDistance = true)
+        assertTrue(!formattedTripOnly.contains("ETA 18:45"))
+        assertTrue(formattedTripOnly.contains("12\u00A0km"))
+
+        val formattedBare = inst.formatCompact(showEta = false, showTripDistance = false)
+        assertTrue(!formattedBare.contains("ETA 18:45"))
+        assertTrue(!formattedBare.contains("12\u00A0km"))
     }
 
     @Test
@@ -118,11 +136,19 @@ class ServiceAndNotificationTest {
     fun testNavigationChannelId() {
         assertEquals("bandnav_nav_v3", Constants.CHANNEL_ID_NAVIGATION)
         assertEquals("bandnav_nav_silent_v1", Constants.CHANNEL_ID_NAVIGATION_SILENT)
+        assertEquals("bandnav_nav_watch_only_v1", Constants.CHANNEL_ID_NAVIGATION_WATCH_ONLY)
+        assertEquals("bandnav_nav_vib_no_popup_v1", Constants.CHANNEL_ID_NAVIGATION_VIB_NO_POPUP)
     }
 
     @Test
     fun testPhoneVibrationConstants() {
         assertEquals("phone_vibration", Constants.KEY_PHONE_VIBRATION)
         assertFalse(Constants.DEFAULT_PHONE_VIBRATION)
+    }
+
+    @Test
+    fun testPhonePopupConstants() {
+        assertEquals("phone_popup", Constants.KEY_PHONE_POPUP)
+        assertFalse(Constants.DEFAULT_PHONE_POPUP)
     }
 }

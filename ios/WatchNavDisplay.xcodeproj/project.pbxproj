@@ -1,0 +1,321 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BB0001000000000000000001 /* WatchNavDisplayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001000000000000000001 /* WatchNavDisplayApp.swift */; };
+		BB0002000000000000000002 /* DirectionType.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000002 /* DirectionType.swift */; };
+		BB0003000000000000000003 /* NavigationInstruction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0003000000000000000003 /* NavigationInstruction.swift */; };
+		BB0004000000000000000004 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0004000000000000000004 /* AppTheme.swift */; };
+		BB0005000000000000000005 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0005000000000000000005 /* AppSettings.swift */; };
+		BB0006000000000000000006 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0006000000000000000006 /* NotificationService.swift */; };
+		BB0007000000000000000007 /* NavigationProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0007000000000000000007 /* NavigationProcessor.swift */; };
+		BB0008000000000000000008 /* DirectionParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0008000000000000000008 /* DirectionParser.swift */; };
+		BB0009000000000000000009 /* MapNavigationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0009000000000000000009 /* MapNavigationService.swift */; };
+		BB0010000000000000000010 /* RouteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0010000000000000000010 /* RouteMapView.swift */; };
+		BB0011000000000000000011 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0011000000000000000011 /* MainView.swift */; };
+		BB0012000000000000000012 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0012000000000000000012 /* SettingsView.swift */; };
+		BB0013000000000000000013 /* TestNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0013000000000000000013 /* TestNavigationView.swift */; };
+		BB0014000000000000000014 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0014000000000000000014 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AA0001000000000000000001 /* WatchNavDisplayApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchNavDisplayApp.swift; sourceTree = "<group>"; };
+		AA0002000000000000000002 /* DirectionType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectionType.swift; sourceTree = "<group>"; };
+		AA0003000000000000000003 /* NavigationInstruction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationInstruction.swift; sourceTree = "<group>"; };
+		AA0004000000000000000004 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		AA0005000000000000000005 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		AA0006000000000000000006 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		AA0007000000000000000007 /* NavigationProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationProcessor.swift; sourceTree = "<group>"; };
+		AA0008000000000000000008 /* DirectionParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectionParser.swift; sourceTree = "<group>"; };
+		AA0009000000000000000009 /* MapNavigationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapNavigationService.swift; sourceTree = "<group>"; };
+		AA0010000000000000000010 /* RouteMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteMapView.swift; sourceTree = "<group>"; };
+		AA0011000000000000000011 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		AA0012000000000000000012 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AA0013000000000000000013 /* TestNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestNavigationView.swift; sourceTree = "<group>"; };
+		AA0014000000000000000014 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA0015000000000000000015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0016000000000000000016 /* WatchNavDisplay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WatchNavDisplay.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CC0001000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		DD0001000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				DD0002000000000000000002 /* WatchNavDisplay */,
+				DD0003000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DD0002000000000000000002 /* WatchNavDisplay */ = {
+			isa = PBXGroup;
+			children = (
+				AA0001000000000000000001 /* WatchNavDisplayApp.swift */,
+				DD0004000000000000000004 /* Models */,
+				DD0005000000000000000005 /* Services */,
+				DD0006000000000000000006 /* Theme */,
+				DD0007000000000000000007 /* Views */,
+				AA0014000000000000000014 /* Assets.xcassets */,
+				AA0015000000000000000015 /* Info.plist */,
+			);
+			path = WatchNavDisplay;
+			sourceTree = "<group>";
+		};
+		DD0003000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0016000000000000000016 /* WatchNavDisplay.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DD0004000000000000000004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				AA0002000000000000000002 /* DirectionType.swift */,
+				AA0003000000000000000003 /* NavigationInstruction.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		DD0005000000000000000005 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				AA0005000000000000000005 /* AppSettings.swift */,
+				AA0008000000000000000008 /* DirectionParser.swift */,
+				AA0009000000000000000009 /* MapNavigationService.swift */,
+				AA0007000000000000000007 /* NavigationProcessor.swift */,
+				AA0006000000000000000006 /* NotificationService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		DD0006000000000000000006 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				AA0004000000000000000004 /* AppTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		DD0007000000000000000007 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				AA0011000000000000000011 /* MainView.swift */,
+				AA0010000000000000000010 /* RouteMapView.swift */,
+				AA0012000000000000000012 /* SettingsView.swift */,
+				AA0013000000000000000013 /* TestNavigationView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		EE0001000000000000000001 /* WatchNavDisplay */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF0002000000000000000002 /* Build configuration list for PBXNativeTarget "WatchNavDisplay" */;
+			buildPhases = (
+				EE0002000000000000000002 /* Sources */,
+				CC0001000000000000000001 /* Frameworks */,
+				EE0003000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WatchNavDisplay;
+			productName = WatchNavDisplay;
+			productReference = AA0016000000000000000016 /* WatchNavDisplay.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		EE0004000000000000000004 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					EE0001000000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = FF0001000000000000000001 /* Build configuration list for PBXProject "WatchNavDisplay" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = DD0001000000000000000001;
+			productRefGroup = DD0003000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EE0001000000000000000001 /* WatchNavDisplay */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		EE0003000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0014000000000000000014 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EE0002000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0001000000000000000001 /* WatchNavDisplayApp.swift in Sources */,
+				BB0002000000000000000002 /* DirectionType.swift in Sources */,
+				BB0003000000000000000003 /* NavigationInstruction.swift in Sources */,
+				BB0004000000000000000004 /* AppTheme.swift in Sources */,
+				BB0005000000000000000005 /* AppSettings.swift in Sources */,
+				BB0006000000000000000006 /* NotificationService.swift in Sources */,
+				BB0007000000000000000007 /* NavigationProcessor.swift in Sources */,
+				BB0008000000000000000008 /* DirectionParser.swift in Sources */,
+				BB0009000000000000000009 /* MapNavigationService.swift in Sources */,
+				BB0010000000000000000010 /* RouteMapView.swift in Sources */,
+				BB0011000000000000000011 /* MainView.swift in Sources */,
+				BB0012000000000000000012 /* SettingsView.swift in Sources */,
+				BB0013000000000000000013 /* TestNavigationView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		FF0003000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		FF0004000000000000000004 /* Release */ = {
+			isa = PBXBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		FF0005000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WatchNavDisplay/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.5.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.watchnav.display;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		FF0006000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WatchNavDisplay/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.5.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.watchnav.display;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		FF0001000000000000000001 /* Build configuration list for PBXProject "WatchNavDisplay" */ = {
+			isa = XCBuildConfigurationList;
+			buildConfigurations = (
+				FF0003000000000000000003 /* Debug */,
+				FF0004000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF0002000000000000000002 /* Build configuration list for PBXNativeTarget "WatchNavDisplay" */ = {
+			isa = XCBuildConfigurationList;
+			buildConfigurations = (
+				FF0005000000000000000005 /* Debug */,
+				FF0006000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = EE0004000000000000000004 /* Project object */;
+}

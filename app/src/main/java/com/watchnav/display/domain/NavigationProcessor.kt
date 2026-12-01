@@ -1,4 +1,4 @@
-﻿package com.watchnav.display.domain
+package com.watchnav.display.domain
 
 import com.watchnav.display.data.model.DirectionType
 import com.watchnav.display.data.model.NavigationInstruction
@@ -10,7 +10,9 @@ import kotlin.math.abs
 class NavigationProcessor(
     private val notificationManager: WatchNotificationManager? = null,
     var distanceThresholdMeters: Int = Constants.DEFAULT_DISTANCE_THRESHOLD_METERS,
-    var showStreetName: Boolean = true
+    var showStreetName: Boolean = true,
+    var showEta: Boolean = true,
+    var showTripDistance: Boolean = true
 ) {
 
     companion object {

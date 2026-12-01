@@ -69,6 +69,11 @@
     <string name="setting_google_maps_desc">Read turn-by-turn navigation updates</string>
     <string name="setting_show_street_title">Show street name</string>
     <string name="setting_show_street_desc">Include street name when available</string>
+    <string name="setting_show_eta_title">Show time of arrival</string>
+    <string name="setting_show_eta_desc">Include estimated time of arrival (ETA)</string>
+    <string name="setting_show_trip_distance_title">Show trip length</string>
+    <string name="setting_show_trip_distance_desc">Shows remaining distance to destination</string>
+    <string name="label_eta_prefix">ETA</string>
     <string name="setting_distance_threshold_title">Turn alert distance</string>
     <string name="setting_distance_threshold_desc">Notify when approaching turn within set distance (default 50 m)</string>
     <string name="setting_distance_threshold_dialog_title">Turn alert distance</string>
@@ -93,6 +98,8 @@
     <string name="setting_auto_clear_custom_error">Please enter between 3 and 60 seconds</string>
     <string name="setting_phone_vibration_title">Vibrate phone</string>
     <string name="setting_phone_vibration_desc">Allow phone to vibrate (turn off to vibrate smartwatch only)</string>
+    <string name="setting_phone_popup_title">Show phone pop-up</string>
+    <string name="setting_phone_popup_desc">Show floating alert banner on phone (turn off for smartwatch only)</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
 
@@ -116,6 +123,10 @@
     <string name="onboarding_smartwatch_notif_title">Smartwatch Setup Required</string>
     <string name="onboarding_smartwatch_notif_message">To receive navigation prompts on your wearable, please enable notifications in your watch\'s companion app:\n\n1. Open your smartwatch companion app (Huawei Health, Mi Fitness, Zepp Life, Galaxy Wearable, etc.).\n2. Go to Devices → Notifications.\n3. Turn ON notifications for \"WatchNav Display\".\n\nWithout this step, your smartwatch will not display incoming turn instructions.</string>
     <string name="action_got_it">Got it</string>
+    <string name="dialog_maps_setup_title">Google Maps Screen-Off Setup</string>
+    <string name="dialog_maps_setup_message">To prevent route recalculation from freezing when taking a different turn with your phone screen locked in your pocket (especially on Xiaomi / MIUI / HyperOS):\n\n1. Tap \"Maps App Info\" below.\n2. Battery Saver: Choose \"No restrictions\".\n3. Permissions → Location: Choose \"Allow all the time\" and enable \"Use precise location\".\n4. Lock Google Maps in Recent Apps (🔒 icon).\n\nThis guarantees Android keeps GPS and background data active while your phone is locked.</string>
+    <string name="action_open_maps_app_info">Maps App Info</string>
+    <string name="action_launch_maps">Open Maps</string>
     <string name="setting_companion_setup_title">Smartwatch app setup</string>
     <string name="setting_companion_setup_desc">Enable WatchNav Display in your watch companion app</string>
     <string name="setting_notif_access_subtitle">Enable notification access to read route updates</string>
@@ -123,7 +134,7 @@
     <string name="setting_privacy_licenses_title">Privacy &amp; Licenses</string>
     <string name="setting_privacy_licenses_desc">Local-first data processing &amp; open-source notices</string>
     <string name="label_version">Version</string>
-    <string name="app_version_name">1.2.0</string>
+    <string name="app_version_name">1.5.1</string>
 
     <!-- Test Navigation Tooling -->
     <string name="preset_roundabout">Roundabout</string>
@@ -147,4 +158,8 @@
     <string name="notif_channel_desc">Active navigation instructions formatted for smartwatch</string>
     <string name="notif_channel_silent_name">Navigation Updates (Silent Phone)</string>
     <string name="notif_channel_silent_desc">Active navigation instructions without phone vibration</string>
+    <string name="notif_channel_watch_only_name">Navigation Updates (Watch Only)</string>
+    <string name="notif_channel_watch_only_desc">Silent notifications sent to wearable companion without phone pop-up</string>
+    <string name="notif_channel_vib_no_popup_name">Navigation Updates (Vibration, No Pop-up)</string>
+    <string name="notif_channel_vib_no_popup_desc">Vibrating notifications without floating banner on phone</string>
 </resources>

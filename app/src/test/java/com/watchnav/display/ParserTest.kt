@@ -1,4 +1,4 @@
-﻿package com.watchnav.display
+package com.watchnav.display
 
 import com.watchnav.display.data.model.DirectionType
 import com.watchnav.display.data.parser.DirectionMapper
@@ -177,6 +177,7 @@ class ParserTest {
         assertNotNull(r)
         assertEquals(DirectionType.STRAIGHT, r?.direction)
         assertEquals("Jl. Kanoman", r?.streetName)
+        assertEquals("02:32", r?.eta)
     }
 
     @Test
@@ -188,6 +189,7 @@ class ParserTest {
         assertNotNull(r)
         assertEquals(DirectionType.STRAIGHT, r?.direction)
         assertEquals("Jl. Slamet Riyadi", r?.streetName)
+        assertNull(r?.eta)
     }
 
     @Test
@@ -201,6 +203,76 @@ class ParserTest {
         assertEquals(DirectionType.STRAIGHT, r?.direction)
         assertEquals(250, r?.distanceMeters)
         assertEquals("Jl. Kanoman", r?.streetName)
+        assertEquals("02:32", r?.eta)
+    }
+
+    @Test
+    fun testEtaExtraction() {
+        // Standard Google Maps subText with duration and distance
+        val r1 = googleMapsParser.parse(
+            title = "Turn left",
+            text = "250 m",
+            subText = "18:45 · 25 min · 12 km"
+        )
+        assertEquals("18:45", r1?.eta)
+        assertEquals("12 km", r1?.tripDistance)
+
+        // 12-hour AM/PM format
+        val r2 = googleMapsParser.parse(
+            title = "Turn right",
+            text = "100 m",
+            subText = "6:45 PM · 15 min"
+        )
+        assertEquals("6:45 PM", r2?.eta)
+        assertNull(r2?.tripDistance)
+
+        // Indonesian dot time format
+        val r3 = googleMapsParser.parse(
+            title = "Belok kiri",
+            text = "250 m",
+            subText = "18.45 · 25 mnt"
+        )
+        assertEquals("18.45", r3?.eta)
+
+        // Explicit Sampai prefix
+        val r4 = googleMapsParser.parse(
+            title = "Lurus",
+            text = "Jl. Sudirman",
+            subText = "Sampai 17.30"
+        )
+        assertEquals("17.30", r4?.eta)
+
+        // No ETA available
+        val r5 = googleMapsParser.parse(
+            title = "Turn left",
+            text = "250 m"
+        )
+        assertNull(r5?.eta)
+        assertNull(r5?.tripDistance)
+    }
+
+    @Test
+    fun testTripDistanceExtraction() {
+        val r1 = googleMapsParser.parse(
+            title = "Turn left",
+            text = "250 m",
+            subText = "18:45 · 25 min · 12,5 km"
+        )
+        assertEquals("12,5 km", r1?.tripDistance)
+
+        val r2 = googleMapsParser.parse(
+            title = "Continue straight",
+            text = "500 m",
+            subText = "Trip: 850 m"
+        )
+        assertEquals("850 m", r2?.tripDistance)
+
+        val r3 = googleMapsParser.parse(
+            title = "Keep right",
+            text = "1 km",
+            subText = "6:45 PM · 15 min · 14 mi"
+        )
+        assertEquals("14 mi", r3?.tripDistance)
     }
 
     @Test
@@ -216,6 +288,25 @@ class ParserTest {
         assertNotNull(rId)
         assertEquals(DirectionType.STRAIGHT, rId?.direction)
         assertEquals("Memulai navigasi", rId?.instructionText)
+    }
+
+    @Test
+    fun testReroutingDetection() {
+        val parserId = GoogleMapsParser(directionMapper, distanceParser, language = "id")
+        val rId1 = parserId.parse("Menghitung rute baru...", null)
+        assertNotNull(rId1)
+        assertEquals(DirectionType.REROUTING, rId1?.direction)
+        assertEquals("Menghitung rute baru...", rId1?.instructionText)
+
+        val rId2 = parserId.parse("Google Maps", "Mencari rute alternatif...")
+        assertNotNull(rId2)
+        assertEquals(DirectionType.REROUTING, rId2?.direction)
+
+        val parserEn = GoogleMapsParser(directionMapper, distanceParser, language = "en")
+        val rEn = parserEn.parse("Rerouting...", null)
+        assertNotNull(rEn)
+        assertEquals(DirectionType.REROUTING, rEn?.direction)
+        assertEquals("Recalculating route...", rEn?.instructionText)
     }
 
     @Test

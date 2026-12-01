@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Triangle set-square ruler matching reference UI row 8 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M2,22h20V2L2,22zm4,-2l2,-2v-2l2,2l2,-2v-2l2,2l2,-2v-2l2,2l2,-2v-2l1.5,1.5L6,20z" />
+</vector>

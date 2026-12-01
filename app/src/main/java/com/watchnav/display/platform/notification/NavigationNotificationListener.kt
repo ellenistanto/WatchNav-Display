@@ -163,6 +163,14 @@ class NavigationNotificationListener : NotificationListenerService() {
                     Constants.KEY_SHOW_STREET_NAME,
                     true
                 )
+                processor.showEta = prefs.getBoolean(
+                    Constants.KEY_SHOW_ETA,
+                    true
+                )
+                processor.showTripDistance = prefs.getBoolean(
+                    Constants.KEY_SHOW_TRIP_DISTANCE,
+                    true
+                )
 
                 val published = processor.process(instruction)
                 if (published) {

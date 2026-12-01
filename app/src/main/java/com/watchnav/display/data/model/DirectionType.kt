@@ -1,4 +1,4 @@
-﻿package com.watchnav.display.data.model
+package com.watchnav.display.data.model
 
 import androidx.annotation.DrawableRes
 import com.watchnav.display.R
@@ -12,6 +12,7 @@ enum class DirectionType(val symbol: String) {
     U_TURN("↶"),
     ROUNDABOUT("⟳"),
     ARRIVAL("✓"),
+    REROUTING("🔄"),
     UNKNOWN("•");
 
     fun isTurnOrChange(): Boolean {
@@ -25,7 +26,7 @@ enum class DirectionType(val symbol: String) {
         SLIGHT_LEFT -> R.drawable.ic_nav_slight_left
         SLIGHT_RIGHT -> R.drawable.ic_nav_slight_right
         U_TURN -> R.drawable.ic_nav_u_turn
-        ROUNDABOUT -> R.drawable.ic_nav_roundabout
+        ROUNDABOUT, REROUTING -> R.drawable.ic_nav_roundabout
         ARRIVAL -> R.drawable.ic_nav_arrival
         STRAIGHT, UNKNOWN -> R.drawable.ic_notification
     }

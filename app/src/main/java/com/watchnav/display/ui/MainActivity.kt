@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -90,6 +91,11 @@ class MainActivity : AppCompatActivity() {
             notificationManager.createNotificationChannel()
         }
 
+        binding.switchPhonePopup.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(Constants.KEY_PHONE_POPUP, isChecked).apply()
+            notificationManager.createNotificationChannel()
+        }
+
         binding.rowThreshold.setOnClickListener {
             showThresholdDialog()
         }
@@ -101,6 +107,18 @@ class MainActivity : AppCompatActivity() {
         binding.switchShowStreet.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(Constants.KEY_SHOW_STREET_NAME, isChecked).apply()
             NavigationProcessor.instance.showStreetName = isChecked
+        }
+
+        binding.switchShowEta.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(Constants.KEY_SHOW_ETA, isChecked).apply()
+            NavigationProcessor.instance.showEta = isChecked
+            updateStatus()
+        }
+
+        binding.switchShowTripDistance.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(Constants.KEY_SHOW_TRIP_DISTANCE, isChecked).apply()
+            NavigationProcessor.instance.showTripDistance = isChecked
+            updateStatus()
         }
 
         // Section: Help / System
@@ -129,8 +147,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.rowMaps.setOnClickListener {
             if (NotificationAccessChecker.isPackageInstalled(this, Constants.GOOGLE_MAPS_PACKAGE)) {
-                val launchIntent = packageManager.getLaunchIntentForPackage(Constants.GOOGLE_MAPS_PACKAGE)
-                if (launchIntent != null) startActivity(launchIntent)
+                showGoogleMapsSetupDialog()
             } else {
                 Toast.makeText(this, R.string.status_maps_not_installed, Toast.LENGTH_SHORT).show()
             }
@@ -151,12 +168,18 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadSettings() {
         val showStreet = prefs.getBoolean(Constants.KEY_SHOW_STREET_NAME, true)
+        val showEta = prefs.getBoolean(Constants.KEY_SHOW_ETA, Constants.DEFAULT_SHOW_ETA)
+        val showTripDistance = prefs.getBoolean(Constants.KEY_SHOW_TRIP_DISTANCE, Constants.DEFAULT_SHOW_TRIP_DISTANCE)
         val threshold = prefs.getInt(Constants.KEY_DISTANCE_THRESHOLD, Constants.DEFAULT_DISTANCE_THRESHOLD_METERS)
         val autoClearSeconds = prefs.getInt(Constants.KEY_AUTO_CLEAR_SECONDS, Constants.DEFAULT_AUTO_CLEAR_SECONDS)
         val phoneVibration = prefs.getBoolean(Constants.KEY_PHONE_VIBRATION, Constants.DEFAULT_PHONE_VIBRATION)
+        val phonePopup = prefs.getBoolean(Constants.KEY_PHONE_POPUP, Constants.DEFAULT_PHONE_POPUP)
 
         binding.switchShowStreet.isChecked = showStreet
+        binding.switchShowEta.isChecked = showEta
+        binding.switchShowTripDistance.isChecked = showTripDistance
         binding.switchPhoneVibration.isChecked = phoneVibration
+        binding.switchPhonePopup.isChecked = phonePopup
         binding.tvThresholdValue.text = "$threshold m"
         updateAutoClearDisplay(autoClearSeconds)
         binding.tvVersion.text = "${getString(R.string.app_name)} v${com.watchnav.display.BuildConfig.VERSION_NAME}"
@@ -366,16 +389,45 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun showGoogleMapsSetupDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setIcon(R.drawable.ic_nav_arrow_google_maps)
+            .setTitle(R.string.dialog_maps_setup_title)
+            .setMessage(R.string.dialog_maps_setup_message)
+            .setPositiveButton(R.string.action_open_maps_app_info) { dialog, _ ->
+                try {
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.fromParts("package", Constants.GOOGLE_MAPS_PACKAGE, null)
+                    }
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Could not open Maps App Info", Toast.LENGTH_SHORT).show()
+                }
+                dialog.dismiss()
+            }
+            .setNeutralButton(R.string.action_launch_maps) { dialog, _ ->
+                val launchIntent = packageManager.getLaunchIntentForPackage(Constants.GOOGLE_MAPS_PACKAGE)
+                if (launchIntent != null) startActivity(launchIntent)
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
     private fun sendQuickTestNotification() {
         val isId = prefs.getString(Constants.KEY_NOTIFICATION_LANGUAGE, Constants.DEFAULT_LANGUAGE) == Constants.LANGUAGE_ID
         val showStreet = prefs.getBoolean(Constants.KEY_SHOW_STREET_NAME, true)
+        val nowCal = java.util.Calendar.getInstance().apply { add(java.util.Calendar.MINUTE, 25) }
+        val testEta = String.format(java.util.Locale.US, "%02d:%02d", nowCal.get(java.util.Calendar.HOUR_OF_DAY), nowCal.get(java.util.Calendar.MINUTE))
 
         val testInstruction = NavigationInstruction(
             direction = DirectionType.LEFT,
             distanceMeters = 250,
             streetName = "Jl. Slamet Riyadi",
             instructionText = if (isId) "Belok kiri" else "Turn left",
-            rawText = if (isId) "Belok kiri dalam 250 m\nJl. Slamet Riyadi" else "Turn left in 250 m\nJl. Slamet Riyadi"
+            rawText = if (isId) "Belok kiri dalam 250 m\nJl. Slamet Riyadi" else "Turn left in 250 m\nJl. Slamet Riyadi",
+            eta = testEta,
+            tripDistance = "12 km"
         )
 
         NavigationProcessor.instance.process(testInstruction)
@@ -450,6 +502,25 @@ class MainActivity : AppCompatActivity() {
                 binding.tvNavStreet.visibility = View.VISIBLE
             } else {
                 binding.tvNavStreet.visibility = View.GONE
+            }
+
+            val showEta = prefs.getBoolean(Constants.KEY_SHOW_ETA, Constants.DEFAULT_SHOW_ETA)
+            val showTripDistance = prefs.getBoolean(Constants.KEY_SHOW_TRIP_DISTANCE, Constants.DEFAULT_SHOW_TRIP_DISTANCE)
+
+            val metaParts = mutableListOf<String>()
+            if (showEta && !activeInstruction.eta.isNullOrBlank()) {
+                metaParts.add("${getString(R.string.label_eta_prefix)} ${activeInstruction.eta}")
+            }
+            val tripDist = activeInstruction.tripDistance
+            if (showTripDistance && !tripDist.isNullOrBlank()) {
+                metaParts.add(tripDist.replace(" ", "\u00A0"))
+            }
+
+            if (metaParts.isNotEmpty()) {
+                binding.tvNavEta.text = metaParts.joinToString("\n")
+                binding.tvNavEta.visibility = View.VISIBLE
+            } else {
+                binding.tvNavEta.visibility = View.GONE
             }
         } else {
             binding.layoutNavActive.visibility = View.GONE

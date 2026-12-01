@@ -1,4 +1,4 @@
-﻿package com.watchnav.display.data.model
+package com.watchnav.display.data.model
 
 data class NavigationInstruction(
     val direction: DirectionType,
@@ -6,9 +6,11 @@ data class NavigationInstruction(
     val streetName: String?,
     val instructionText: String,
     val rawText: String,
+    val eta: String? = null,
+    val tripDistance: String? = null,
     val timestamp: Long = System.currentTimeMillis()
 ) {
-    fun formatCompact(): String {
+    fun formatCompact(showEta: Boolean = true, showTripDistance: Boolean = true): String {
         val distStr = formatDistance()
         val dirSymbol = direction.symbol
         val dirAndDist = when {
@@ -18,11 +20,22 @@ data class NavigationInstruction(
             else -> dirSymbol
         }
 
-        return if (!streetName.isNullOrBlank()) {
-            "$dirAndDist\n$streetName"
-        } else {
-            dirAndDist
+        val lines = mutableListOf<String>()
+        lines.add(dirAndDist)
+
+        if (!streetName.isNullOrBlank()) {
+            lines.add(streetName)
         }
+
+        if (showEta && !eta.isNullOrBlank()) {
+            lines.add("ETA $eta")
+        }
+
+        if (showTripDistance && !tripDistance.isNullOrBlank()) {
+            lines.add(tripDistance.replace(" ", "\u00A0"))
+        }
+
+        return lines.joinToString("\n")
     }
 
     fun formatDistance(): String? {

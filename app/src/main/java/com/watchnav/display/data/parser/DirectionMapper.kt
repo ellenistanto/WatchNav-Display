@@ -1,4 +1,4 @@
-﻿package com.watchnav.display.data.parser
+package com.watchnav.display.data.parser
 
 import com.watchnav.display.data.model.DirectionType
 import java.util.Locale
@@ -29,6 +29,26 @@ class DirectionMapper {
                 "destination on"
             ),
             DirectionType.ARRIVAL
+        ),
+
+        // Rerouting / Recalculating
+        MappingRule(
+            listOf(
+                "menghitung rute baru",
+                "menghitung ulang rute",
+                "menghitung ulang",
+                "menghitung rute",
+                "mencari rute baru",
+                "mencari rute alternatif",
+                "mencari rute",
+                "rerouting",
+                "re-routing",
+                "recalculating route",
+                "recalculating",
+                "finding route",
+                "finding alternative route"
+            ),
+            DirectionType.REROUTING
         ),
 
         // U-turn
