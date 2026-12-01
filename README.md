@@ -2,6 +2,8 @@
 
 Navigation companion for smartwatch: an Android and iOS utility that delivers compact turn-by-turn navigation notifications to smartwatches and smartbands.
 
+![WatchNav Display Smartwatch and Smartband Preview](docs/smartwatch-preview.png)
+
 ## Overview
 
 - **Android**: Listens to active turn-by-turn navigation notifications from Google Maps, extracts the direction type, distance, and road name, and reformats them into clean, compact notifications forwarded by your smartwatch companion app.
